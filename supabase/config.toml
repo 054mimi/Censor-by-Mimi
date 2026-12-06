@@ -1,0 +1,34 @@
+project_id = "censor-by-mimi"
+
+[functions.classify-domain]
+verify_jwt = true
+
+[functions.review-classification]
+verify_jwt = true
+
+[functions.device-enroll]
+verify_jwt = true
+
+[functions.device-revoke]
+verify_jwt = true
+
+[functions.device-claim]
+verify_jwt = false
+
+[functions.device-checkin]
+verify_jwt = false
+
+[functions.device-policy-sync]
+verify_jwt = false
+
+[functions.device-dns-decision]
+verify_jwt = false
+
+[functions.dns-decision]
+verify_jwt = false
+
+[functions.dns-health]
+verify_jwt = true
+
+[functions.purge-old-activity]
+verify_jwt = false

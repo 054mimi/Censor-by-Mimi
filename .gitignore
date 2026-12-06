@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+.gradle/
+local.properties
+*.jks
+*.keystore
+android/local.properties
+__pycache__/
+.venv/
