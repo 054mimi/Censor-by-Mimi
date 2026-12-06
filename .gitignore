@@ -10,4 +10,5 @@ local.properties
 *.keystore
 android/local.properties
 __pycache__/
-.venv/
+.venv/ 
+README1.md
