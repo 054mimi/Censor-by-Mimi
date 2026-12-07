@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Persistent DNS-over-TLS gateway; validates device requests, obtains central policy decisions, and forwards permitted queries to the configured encrypted upstream. */
 """Small DNS-over-TLS gateway. Policy decisions are delegated to Supabase Edge Functions."""
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ class Question(NamedTuple):
     end: int
 
 
+/** Canonicalizes DNS names before classification and decision requests. */
 def normalize_domain(value: str) -> str:
     domain = value.rstrip(".").encode("idna").decode("ascii").lower()
     labels = domain.split(".")
@@ -36,6 +38,7 @@ def normalize_domain(value: str) -> str:
     return domain
 
 
+/** Extracts the queried name and record type from a DNS wire-format packet. */
 def parse_question(packet: bytes) -> Question:
     if len(packet) < 17:
         raise ValueError("short DNS packet")
@@ -49,6 +52,7 @@ def parse_question(packet: bytes) -> Question:
     return Question(normalize_domain(".".join(labels)), qtype, qclass, offset + 4)
 
 
+/** Collects canonical CNAME targets so aliases can be checked against filtering decisions. */
 def cname_targets(packet: bytes) -> list[str]:
     """Return validated IN-class CNAME targets in a DNS response's answer section."""
     if len(packet) < 12:
@@ -251,10 +255,12 @@ def _policy_health_request() -> bool:
         return response.status == 200 and json.loads(response.read(4096)).get("status") == "healthy"
 
 
+/** Obtains the central policy decision for a domain, forwarding the per-device token to the decision endpoint when present. */
 async def evaluate(domain: str, device_token: str | None = None) -> dict:
     return await asyncio.wait_for(asyncio.to_thread(_decision_request, domain, device_token), timeout=5)
 
 
+/** Forwards DNS messages only through the configured TLS upstream; no plaintext/default resolver is selected. */
 async def forward_upstream(packet: bytes) -> bytes:
     upstream = os.environ["DNS_UPSTREAM"]
     host, separator, port_text = upstream.rpartition(":")
@@ -279,6 +285,7 @@ async def forward_upstream(packet: bytes) -> bytes:
             pass
 
 
+/** Handles DNS-over-TLS client connections and applies policy decisions before forwarding requests. */
 class DNSOverTLS:
     def __init__(self) -> None:
         self.semaphore = asyncio.Semaphore(int(os.getenv("DNS_MAX_CONCURRENT", "256")))
@@ -350,6 +357,7 @@ class DNSOverTLS:
             return error_response(query, 2)  # SERVFAIL
 
 
+/** Exposes gateway and central-policy readiness for deployment health checks. */
 async def health_handler(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
     try:
         request = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=2)

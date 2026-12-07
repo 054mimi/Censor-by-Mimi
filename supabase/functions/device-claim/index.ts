@@ -1,8 +1,10 @@
+/* Censor by Mimi source guide: Supabase Edge Function endpoint participating in dashboard, DNS service, or Android client integration. */
 import { serviceClient } from '../_shared/adminAuth.ts';
 import { handler,json,readJson } from '../_shared/http.ts';
 
 async function hash(value:string){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(part=>part.toString(16).padStart(2,'0')).join('');}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(value=>value.toString(16).padStart(2,'0')).join('');}
+/** Endpoint entry point: validates the request, delegates to shared policy/auth helpers as needed, and returns the integration response. */
 Deno.serve(request=>handler(request,async req=>{
   const body=await readJson(req);const enrollmentToken=typeof body.enrollmentToken==='string'?body.enrollmentToken:'';
   if(enrollmentToken.length!==64)return json({error:'A valid single-use enrollment token is required.'},401);

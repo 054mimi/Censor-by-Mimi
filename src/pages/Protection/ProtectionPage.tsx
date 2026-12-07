@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Protection feature area; routed through the protected application shell. */
 import { useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SectionCard } from '../../components/ui/SectionCard';
@@ -8,6 +9,7 @@ import { fetchSettings, updateSetting, checkBackendHealth } from '../../services
 import { isSupabaseConfigured } from '../../services/supabase/client';
 import { useToast } from '../../app/providers/ToastProvider';
 
+/** Route page component ProtectionPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function ProtectionPage(){
   const {data,reload,loading,error}=useResource(fetchSettings,'settings');const {showToast}=useToast();const [busy,setBusy]=useState(false);
   const setting=data?.find(item=>item.setting_name==='protection_enabled')?.setting_value;

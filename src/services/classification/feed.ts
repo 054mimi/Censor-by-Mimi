@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard service boundary that connects UI features to Supabase-backed application operations. */
 import { normalizeDomain } from '../../../supabase/functions/_shared/domainRules';
 
 export interface ClassificationFeedRecord {

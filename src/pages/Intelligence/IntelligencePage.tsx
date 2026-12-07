@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Intelligence feature area; routed through the protected application shell. */
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useToast } from '../../app/providers/ToastProvider';
 import { DataTable } from '../../components/ui/DataTable';
@@ -11,6 +12,7 @@ import { lookupDomain, type LookupResult } from '../../services/classification/c
 import { parseClassificationFeed, type ClassificationFeedRecord } from '../../services/classification/feed';
 import { isSupabaseConfigured } from '../../services/supabase/client';
 
+/** Route page component IntelligencePage; composes shared state/services with the dashboard UI for its feature area. */
 export default function IntelligencePage() {
   const records = useResource(() => fetchWebsites(''), 'intelligence-history');
   const categories = useResource(fetchCategories, 'intelligence-categories');

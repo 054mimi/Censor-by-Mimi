@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Reusable presentation component used by dashboard pages to keep shared UI states and structure consistent. */
 import type { SVGProps, ReactNode } from 'react';
 
 const paths: Record<string, ReactNode> = {
@@ -24,6 +25,7 @@ const paths: Record<string, ReactNode> = {
   copy: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
 };
 
+/** Reusable dashboard component Icon; composes shared state/services with the dashboard UI for its feature area. */
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name] ?? paths.activity}</svg>;
 }

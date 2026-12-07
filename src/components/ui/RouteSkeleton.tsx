@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Reusable presentation component used by dashboard pages to keep shared UI states and structure consistent. */
 /** Page-shaped loading fallbacks keep route transitions aligned with each page's real layout. */
 export function RouteSkeleton({page}:{page:string}) {
   return <div className={`route-skeleton skeleton-${page}`} aria-label={`Loading ${page}`} aria-busy="true">

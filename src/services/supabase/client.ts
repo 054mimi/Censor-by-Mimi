@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard service boundary that connects UI features to Supabase-backed application operations. */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import android.app.Notification
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** User-approved DNS-only VPN. Non-DNS traffic is not routed through this TUN interface. */
+/** Android client component VpnDnsProxyService; coordinates local VPN behavior with the central device and DNS interfaces. */
 class VpnDnsProxyService : VpnService() {
     private val running = AtomicBoolean(false)
     private val packetExecutor = Executors.newSingleThreadExecutor()

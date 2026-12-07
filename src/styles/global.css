@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: React administrator dashboard source */
 @import '../../styles.css';
 /* Readable baseline: preserve the approved visual system while bringing dense admin text up to comfortable sizes. */
 :where(.section-page,.overview-page,.auth-card){line-height:1.55}

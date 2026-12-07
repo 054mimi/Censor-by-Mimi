@@ -1,6 +1,8 @@
+/* Censor by Mimi source guide: Reusable React hook that coordinates shared asynchronous dashboard data access. */
 import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured } from '../services/supabase/client';
 
+/** Shared React hook useResource; composes shared state/services with the dashboard UI for its feature area. */
 export function useResource<T>(loader:()=>Promise<T>,key:string) {
   const [data,setData]=useState<T|null>(null);const [loading,setLoading]=useState(isSupabaseConfigured);const [error,setError]=useState<string|null>(null);const [revision,setRevision]=useState(0);
   const reload=useCallback(()=>setRevision(value=>value+1),[]);

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Devices feature area; routed through the protected application shell. */
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SectionCard } from '../../components/ui/SectionCard';
@@ -9,6 +10,7 @@ import { fetchDevices, requestDeviceEnrollment, revokeDevice } from '../../servi
 import { useToast } from '../../app/providers/ToastProvider';
 import type { DeploymentMode, Device } from '../../types';
 
+/** Route page component DevicesPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function DevicesPage(){
   const devices=useResource(fetchDevices,'devices');const [name,setName]=useState('');const [type,setType]=useState('Android phone');const [mode,setMode]=useState<DeploymentMode>('private_dns');const [busy,setBusy]=useState(false);const [token,setToken]=useState<{value:string;expiresAt:string}|null>(null);const {showToast}=useToast();
   async function enroll(event:FormEvent){event.preventDefault();setBusy(true);setToken(null);try{const result=await requestDeviceEnrollment(name.trim(),type,mode);setToken({value:result.enrollmentToken,expiresAt:result.expiresAt});setName('');devices.reload();showToast('Single-use enrollment created. Copy it now; it will not be shown again.');}catch(error){showToast(error instanceof Error?error.message:'Enrollment failed.','error');}finally{setBusy(false);}}

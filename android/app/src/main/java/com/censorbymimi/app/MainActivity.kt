@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import android.Manifest
@@ -17,6 +18,7 @@ import android.widget.TextView
 import java.util.concurrent.Executors
 
 /** Visible setup and protection controls. VPN consent is requested only after the device owner selects Start. */
+/** Android client component MainActivity; coordinates local VPN behavior with the central device and DNS interfaces. */
 class MainActivity : Activity() {
     private val background = Executors.newSingleThreadExecutor()
     private lateinit var config: DeviceConfig

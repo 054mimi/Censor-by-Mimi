@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared Edge Function helper; endpoint handlers import this module to keep authorization and decisions consistent. */
 export const corsHeaders={
   'Access-Control-Allow-Origin':Deno.env.get('DASHBOARD_ORIGIN')??'http://localhost:5173',
   'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-device-token, x-dns-service-token, x-purge-token',

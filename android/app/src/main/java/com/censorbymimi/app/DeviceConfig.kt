@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import android.content.Context
@@ -5,6 +6,7 @@ import android.content.SharedPreferences
 import org.json.JSONObject
 
 /** Stores non-secret endpoint and policy configuration in app-private storage. Device credentials live in SecureTokenStore. */
+/** Android client component DeviceConfig; coordinates local VPN behavior with the central device and DNS interfaces. */
 class DeviceConfig(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("device_config", Context.MODE_PRIVATE)
 

@@ -1,3 +1,4 @@
+# Censor by Mimi source guide: Supabase schema, shared authorization/decision logic, and Edge Function source
 project_id = "censor-by-mimi"
 
 [functions.classify-domain]

@@ -1,3 +1,4 @@
+// Censor by Mimi source guide: Gradle configuration for the Android client module; coordinates SDK, plugins, and dependencies used by the standalone VPN client.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")

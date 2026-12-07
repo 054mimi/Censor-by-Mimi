@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared application layout and navigation component used by routed dashboard pages. */
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useNavigate, useLocation, MemoryRouter, Route, Routes } from 'react-router-dom';

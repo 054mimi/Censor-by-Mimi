@@ -1,7 +1,9 @@
+/* Censor by Mimi source guide: Supabase Edge Function endpoint participating in dashboard, DNS service, or Android client integration. */
 import { handler, json, readJson } from '../_shared/http.ts';
 import { requireAdministrator } from '../_shared/adminAuth.ts';
 import { normalizeDomain } from '../_shared/domainRules.ts';
 
+/** Endpoint entry point: validates the request, delegates to shared policy/auth helpers as needed, and returns the integration response. */
 Deno.serve(request => handler(request, async req => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   const { db } = await requireAdministrator(req);

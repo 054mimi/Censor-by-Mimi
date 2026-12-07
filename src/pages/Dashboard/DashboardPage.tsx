@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Dashboard feature area; routed through the protected application shell. */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchDashboardSummary } from '../../services/api/admin';
@@ -8,6 +9,7 @@ import { PreviewNotice } from '../../components/ui/PreviewNotice';
 import { Icon } from '../../components/ui/Icon';
 import { isSupabaseConfigured } from '../../services/supabase/client';
 
+/** Route page component DashboardPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function DashboardPage() {
   const {data,loading,error,reload}=useResource(fetchDashboardSummary,'dashboard');
   useEffect(()=>{document.title='Overview · Censor by Mimi';},[]);

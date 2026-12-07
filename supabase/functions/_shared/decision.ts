@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared Edge Function helper; endpoint handlers import this module to keep authorization and decisions consistent. */
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { evaluateDomain, normalizeDomain, protectionStateDecision, type ClassificationRecord, type DomainDecision } from './domainRules.ts';
 import { configuredProviders, type ProviderResult } from './providers.ts';

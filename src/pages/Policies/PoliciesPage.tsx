@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Policies feature area; routed through the protected application shell. */
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SectionCard } from '../../components/ui/SectionCard';
@@ -13,6 +14,7 @@ const unknownOptions: {value:UnknownBehavior;label:string;description:string}[]=
   {value:'block',label:'Block unknown domains',description:'Keep access restricted until a reliable classification is available.'},
   {value:'temporary_allow',label:'Allow temporarily',description:'Permit access while classification is pending. Each request renews the configured window.'},
 ];
+/** Route page component PoliciesPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function PoliciesPage(){const policies=useResource(fetchPolicies,'policies');const {showToast}=useToast();const [busy,setBusy]=useState<string|null>(null);
   async function update(id:string,values:Partial<Policy>){setBusy(id);try{await savePolicy(id,values);policies.reload();showToast('Policy saved.');}catch(error){showToast(error instanceof Error?error.message:'Policy could not be saved.','error');}finally{setBusy(null);}}
   return <div className="section-page"><PageHeader title="Filtering policies" description="Configure unknown-domain behavior, category decisions, and classification confidence."/><PreviewNotice>Policy changes are saved to Supabase. A policy edit does not apply to traffic until DNS or Android filtering services are connected.</PreviewNotice>{policies.loading?<LoadingState label="Loading policies"/>:policies.error?<ErrorState message={policies.error} onRetry={policies.reload}/>:!policies.data?.length?<InitialPolicy onCreated={policies.reload}/>:<div className="policy-list">{policies.data.map(policy=><PolicyEditor key={policy.id} policy={policy} busy={busy===policy.id} onSave={values=>void update(policy.id,values)} onToggle={()=>void update(policy.id,{enabled:!policy.enabled})}/>)}</div>}</div>;

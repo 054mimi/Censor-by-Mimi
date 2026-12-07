@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone DNS-over-TLS gateway and its deployment/test configuration */
 import struct
 import unittest
 from unittest.mock import AsyncMock, patch

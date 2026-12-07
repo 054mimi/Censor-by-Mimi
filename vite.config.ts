@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Project entry point or shared frontend configuration */
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 

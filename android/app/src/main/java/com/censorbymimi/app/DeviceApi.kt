@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import org.json.JSONObject
@@ -5,6 +6,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 
 /** HTTPS client for Supabase Edge Function device endpoints. It never embeds an administrator or service-role key. */
+/** Android client component DeviceApi; coordinates local VPN behavior with the central device and DNS interfaces. */
 class DeviceApi(private val config: DeviceConfig, private val credentials: SecureTokenStore) {
     fun claim(enrollmentToken: String): JSONObject {
         val payload = JSONObject().put("enrollmentToken", enrollmentToken)

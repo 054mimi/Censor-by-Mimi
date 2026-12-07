@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared application layout and navigation component used by routed dashboard pages. */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
@@ -7,6 +8,7 @@ import { Copyright } from './Copyright';
 
 const titles: Record<string,string> = {'/dashboard':'Overview','/protection':'Protection','/categories':'Categories','/websites':'Website Management','/devices':'Device Management','/dns-management':'DNS Management','/policies':'Policies','/intelligence':'Website Intelligence','/settings':'System Settings','/diagnostics':'Diagnostics'};
 
+/** Reusable dashboard component AppShell; composes shared state/services with the dashboard UI for its feature area. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen,setMenuOpen] = useState(false);
   const [query,setQuery] = useState('');

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Supabase schema, shared authorization/decision logic, and Edge Function source */
 -- Run after enabling the pg_cron extension in the Supabase project.
 -- Keeps domain-level activity events for 90 days and removes expired rows daily at 02:00 UTC.
 -- The scheduler executes this deletion inside Postgres; no service-role key or purge token is needed.

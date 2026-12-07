@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import android.content.Context
@@ -11,6 +12,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** Encrypts the revocable device credential with an AES-GCM key held by Android Keystore. */
+/** Android client component SecureTokenStore; coordinates local VPN behavior with the central device and DNS interfaces. */
 class SecureTokenStore(context: Context) {
     private val prefs = context.getSharedPreferences("encrypted_device_auth", Context.MODE_PRIVATE)
     private val alias = "censor-by-mimi-device-token"

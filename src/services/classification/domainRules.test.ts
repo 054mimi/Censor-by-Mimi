@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard service boundary that connects UI features to Supabase-backed application operations. */
 import { describe, expect, it } from 'vitest';
 import { evaluateDomain, normalizeDomain, protectionStateDecision } from '../../../supabase/functions/_shared/domainRules';
 

@@ -1,1 +1,2 @@
+# Censor by Mimi source guide: Standalone DNS-over-TLS gateway and its deployment/test configuration
 # The DNS-over-TLS service uses only Python's standard library.

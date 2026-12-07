@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Versioned database migration defining persistent schema and access-control behavior for the platform. */
 -- Core Censor by Mimi schema. Domain-level policy events can reveal browsing activity;
 -- they contain no URL paths or user content and are retained for 90 days.
 

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Categories feature area; routed through the protected application shell. */
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SectionCard } from '../../components/ui/SectionCard';
@@ -8,6 +9,7 @@ import { createCategory, fetchCategories, updateCategory } from '../../services/
 import { useToast } from '../../app/providers/ToastProvider';
 import type { Category } from '../../types';
 
+/** Route page component CategoriesPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function CategoriesPage(){
   const {data,reload,loading,error,setData}=useResource(fetchCategories,'categories');const [busy,setBusy]=useState<string|null>(null);const [name,setName]=useState('');const [description,setDescription]=useState('');const [decision,setDecisionValue]=useState<Category['default_decision']>('block');const [adding,setAdding]=useState(false);const {showToast}=useToast();
   async function toggle(category:Category){const next=!category.enabled;setData(current=>current?.map(item=>item.id===category.id?{...item,enabled:next}:item)??null);setBusy(category.id);try{await updateCategory(category.id,{enabled:next});showToast(`${category.name} ${next?'enabled':'disabled'}.`);}catch(reason){reload();showToast(reason instanceof Error?reason.message:'Could not update category.','error');}finally{setBusy(null);}}

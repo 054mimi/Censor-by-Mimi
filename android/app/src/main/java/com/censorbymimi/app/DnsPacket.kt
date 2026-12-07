@@ -1,9 +1,11 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /** Minimal IPv4/UDP DNS framing. The VPN captures only its virtual DNS address, not general device traffic. */
+/** Android client component DnsPacket; coordinates local VPN behavior with the central device and DNS interfaces. */
 object DnsPacket {
     private const val DEVICE_TOKEN_OPTION = 65001
 

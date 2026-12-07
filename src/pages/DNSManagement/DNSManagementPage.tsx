@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the DNSManagement feature area; routed through the protected application shell. */
 import { useResource } from '../../hooks/useResource';
 import { fetchSettings, checkDNSHealth } from '../../services/api/admin';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -8,6 +9,7 @@ import { Icon } from '../../components/ui/Icon';
 import { useToast } from '../../app/providers/ToastProvider';
 import { isSupabaseConfigured } from '../../services/supabase/client';
 
+/** Route page component DNSManagementPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function DNSManagementPage(){const settings=useResource(fetchSettings,'dns-settings');const health=useResource(checkDNSHealth,'dns-health');const {showToast}=useToast();const hostname=settings.data?.find(s=>s.setting_name==='dns_hostname')?.setting_value;const host=typeof hostname==='string'?hostname:'';
   async function copy(){if(!host)return;try{await navigator.clipboard.writeText(host);showToast('DNS hostname copied.');}catch{showToast('Clipboard access is not available.','error');}}
   return <div className="section-page"><PageHeader title="DNS management" description="Configure and diagnose the hosted Android Private DNS service."/><PreviewNotice>A configured hostname is not evidence that DNS-over-TLS is deployed or reachable. Service status below comes from a health function when available.</PreviewNotice><div className="content-grid"><SectionCard title="Private DNS hostname" description="Users enter this hostname in Android network settings.">{settings.loading?<LoadingState label="Loading DNS configuration"/>:settings.error?<ErrorState message={settings.error} onRetry={settings.reload}/>:host?<div className="dns-host"><code>{host}</code><button className="button button-secondary" onClick={()=>void copy()}><Icon name="copy"/> Copy</button></div>:<EmptyState title="DNS hostname not configured" description="Set the dns_hostname system setting after deploying the DNS-over-TLS endpoint."/>}<p className="inline-note">Android requires the device owner to set Private DNS. An ordinary Android app cannot silently change the system-wide setting.</p></SectionCard>

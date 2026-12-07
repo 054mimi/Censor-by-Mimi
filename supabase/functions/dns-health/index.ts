@@ -1,5 +1,7 @@
+/* Censor by Mimi source guide: Supabase Edge Function endpoint participating in dashboard, DNS service, or Android client integration. */
 import { handler,json } from '../_shared/http.ts';
 import { requireAdministrator } from '../_shared/adminAuth.ts';
+/** Endpoint entry point: validates the request, delegates to shared policy/auth helpers as needed, and returns the integration response. */
 Deno.serve(request=>handler(request,async req=>{
   await requireAdministrator(req);const endpoint=Deno.env.get('DNS_HEALTH_URL');const secret=Deno.env.get('DNS_HEALTH_TOKEN');const hostname=Deno.env.get('DNS_HOSTNAME')??null;
   if(!endpoint||!secret||secret.length<32)return json({status:'unconfigured',hostname,latencyMs:null,detail:'DNS health endpoint is not configured.'},503);

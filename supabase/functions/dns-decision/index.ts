@@ -1,8 +1,10 @@
+/* Censor by Mimi source guide: Supabase Edge Function endpoint participating in dashboard, DNS service, or Android client integration. */
 import { serviceClient } from '../_shared/adminAuth.ts';
 import { constantTimeEqual,handler,json,readJson } from '../_shared/http.ts';
 import { normalizeDomain } from '../_shared/domainRules.ts';
 import { decideDomain } from '../_shared/decision.ts';
 
+/** Endpoint entry point: validates the request, delegates to shared policy/auth helpers as needed, and returns the integration response. */
 Deno.serve(request=>handler(request,async req=>{
   const expected=Deno.env.get('DNS_SERVICE_TOKEN');const provided=req.headers.get('x-dns-service-token');
   if(!expected||!provided||expected.length<32||!constantTimeEqual(provided,expected))return json({error:'DNS service authentication failed.'},401);

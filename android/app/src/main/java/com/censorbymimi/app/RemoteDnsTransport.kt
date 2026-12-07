@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Standalone Android VPN client and its build/runtime configuration */
 package com.censorbymimi.app
 
 import android.net.VpnService
@@ -9,6 +10,7 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
 /** Forwards one DNS message over verified DNS-over-TLS; the protected socket bypasses only this app's own VPN route. */
+/** Android client component RemoteDnsTransport; coordinates local VPN behavior with the central device and DNS interfaces. */
 class RemoteDnsTransport(private val vpn: VpnService, private val config: DeviceConfig, private val tokens: SecureTokenStore) {
     fun query(request: ByteArray): ByteArray {
         val host = config.dnsHostname

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: React administrator dashboard source */
 export type DeploymentMode = 'private_dns' | 'vpn' | 'both' | 'unconfigured';
 export type { UnknownBehavior, DomainDecision } from '../../supabase/functions/_shared/domainRules';
 import type { DomainDecision, UnknownBehavior } from '../../supabase/functions/_shared/domainRules';

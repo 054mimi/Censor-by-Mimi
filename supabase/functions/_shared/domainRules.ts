@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared Edge Function helper; endpoint handlers import this module to keep authorization and decisions consistent. */
 export type DomainDecision = 'allow' | 'block' | 'temporary_allow' | 'pending';
 export type UnknownBehavior = 'allow' | 'block' | 'temporary_allow';
 

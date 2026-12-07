@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Settings feature area; routed through the protected application shell. */
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SectionCard } from '../../components/ui/SectionCard';
@@ -10,6 +11,7 @@ import { useTheme } from '../../app/providers/ThemeProvider';
 import { useToast } from '../../app/providers/ToastProvider';
 import { isSupabaseConfigured } from '../../services/supabase/client';
 
+/** Route page component SettingsPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function SettingsPage(){const settings=useResource(fetchSettings,'settings');const {user}=useAuth();const {theme,toggleTheme}=useTheme();const {showToast}=useToast();const [hostname,setHostname]=useState('');const [saving,setSaving]=useState(false);
   async function save(event:FormEvent){event.preventDefault();const clean=hostname.trim().toLowerCase();if(clean&&!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(clean)){showToast('Enter a valid DNS hostname.','error');return;}setSaving(true);try{await updateSetting('dns_hostname',clean);settings.reload();showToast('DNS hostname setting saved.');}catch(error){showToast(error instanceof Error?error.message:'Could not save setting.','error');}finally{setSaving(false);}}
   const stored=settings.data?.find(item=>item.setting_name==='dns_hostname')?.setting_value;

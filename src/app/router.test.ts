@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: React administrator dashboard source */
 import { describe, expect, it } from 'vitest';
 import { matchRoutes } from 'react-router-dom';
 import { appRoutes } from './router';

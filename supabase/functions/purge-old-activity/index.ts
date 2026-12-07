@@ -1,5 +1,7 @@
+/* Censor by Mimi source guide: Supabase Edge Function endpoint participating in dashboard, DNS service, or Android client integration. */
 import { serviceClient } from '../_shared/adminAuth.ts';
 import { constantTimeEqual,handler,json } from '../_shared/http.ts';
+/** Endpoint entry point: validates the request, delegates to shared policy/auth helpers as needed, and returns the integration response. */
 Deno.serve(request=>handler(request,async req=>{
   const expected=Deno.env.get('ACTIVITY_PURGE_TOKEN');const provided=req.headers.get('x-purge-token');
   if(!expected||expected.length<32||!provided||!constantTimeEqual(provided,expected))return json({error:'Activity purge authorization failed.'},401);

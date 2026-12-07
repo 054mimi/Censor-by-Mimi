@@ -1,7 +1,9 @@
+/* Censor by Mimi source guide: Shared application layout and navigation component used by routed dashboard pages. */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { Icon } from '../ui/Icon';
 
+/** Reusable dashboard component AuthGate; composes shared state/services with the dashboard UI for its feature area. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const {loading,user,previewMode,access,signIn,signOut}=useAuth(); const [error,setError]=useState(''); const [busy,setBusy]=useState(false);
   if(loading)return <div className="auth-loading"><span className="loading-ring"/><p>Restoring secure session…</p></div>;

@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Shared application layout and navigation component used by routed dashboard pages. */
 import { NavLink } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
 import { useTheme } from '../../app/providers/ThemeProvider';
@@ -9,6 +10,7 @@ const links = [
   ['/policies', 'Policies', 'sliders'], ['/intelligence', 'Intelligence', 'database'], ['/diagnostics', 'Diagnostics', 'activity'], ['/settings', 'Settings', 'settings'],
 ] as const;
 
+/** Reusable dashboard component Sidebar; composes shared state/services with the dashboard UI for its feature area. */
 export function Sidebar({ onNavigate, open=false }: { onNavigate: () => void; open?:boolean }) {
   const { theme, toggleTheme } = useTheme();
   return <aside className={`sidebar${open?' open':''}`} id="sidebar">

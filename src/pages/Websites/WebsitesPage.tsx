@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Dashboard page for the Websites feature area; routed through the protected application shell. */
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -11,6 +12,7 @@ import { normalizeDomain } from '../../../supabase/functions/_shared/domainRules
 import { useToast } from '../../app/providers/ToastProvider';
 import type { Website } from '../../types';
 
+/** Route page component WebsitesPage; composes shared state/services with the dashboard UI for its feature area. */
 export default function WebsitesPage(){
   const [params]=useSearchParams();const [query,setQuery]=useState(params.get('q')??'');const [decision,setDecision]=useState<'allow'|'block'>('block');const [domain,setDomain]=useState('');const [reason,setReason]=useState('');const [saving,setSaving]=useState(false);const {showToast}=useToast();
   const sites=useResource(()=>fetchWebsites(query),`websites:${query}`);const overrides=useResource(fetchOverrides,'overrides');

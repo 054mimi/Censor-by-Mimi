@@ -1,3 +1,4 @@
+/* Censor by Mimi source guide: Versioned database migration defining persistent schema and access-control behavior for the platform. */
 -- Imports administrator-selected self-hosted catalog data through a service-role-only RPC.
 -- Existing verified classifications are immutable to feed imports.
 -- Correct the original escaped-dot expression as well, for projects that already ran the base migration.
