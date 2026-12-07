@@ -3,6 +3,12 @@ project_id = "censor-by-mimi"
 [functions.classify-domain]
 verify_jwt = true
 
+[functions.set-classification]
+verify_jwt = true
+
+[functions.import-classification-feed]
+verify_jwt = true
+
 [functions.review-classification]
 verify_jwt = true
 

@@ -50,7 +50,7 @@ export interface ActivityEvent {
   created_at: string;
 }
 export interface DashboardSummary {
-  protectionConfigured: boolean;
+  protectionEnabled: boolean | null;
   devicesRegistered: number;
   devicesOnline: number;
   blockedDomains24h: number;

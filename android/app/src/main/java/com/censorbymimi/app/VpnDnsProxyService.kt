@@ -5,6 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -12,15 +14,31 @@ import android.content.pm.ServiceInfo
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** User-approved DNS-only VPN. Non-DNS traffic is not routed through this TUN interface. */
 class VpnDnsProxyService : VpnService() {
     private val running = AtomicBoolean(false)
-    private val executor = Executors.newSingleThreadExecutor()
+    private val packetExecutor = Executors.newSingleThreadExecutor()
+    private val syncExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var tunnel: ParcelFileDescriptor? = null
+    @Volatile private var networkCallbackRegistered = false
     private lateinit var config: DeviceConfig
     private lateinit var tokenStore: SecureTokenStore
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            if (running.get()) {
+                config.lastError = ""
+                syncExecutor.execute { syncDeviceStatus() }
+            }
+        }
+
+        override fun onLost(network: Network) {
+            if (running.get()) config.lastError = "Network disconnected. DNS requests fail closed until connectivity returns."
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -48,7 +66,11 @@ class VpnDnsProxyService : VpnService() {
             running.set(true)
             serviceRunning = true
             config.lastError = ""
-            executor.execute { syncDeviceStatus(); processPackets(descriptor) }
+            registerNetworkCallback()
+            // Keep the health lease fresh while packet reads block on the TUN descriptor.
+            // Each sync is serialized to avoid overlapping requests on cellular links.
+            syncExecutor.scheduleWithFixedDelay({ syncDeviceStatus() }, 0, 60, TimeUnit.SECONDS)
+            packetExecutor.execute { processPackets(descriptor) }
         } catch (error: Exception) {
             config.lastError = error.message ?: "Protection could not start."
             serviceRunning = false
@@ -64,6 +86,20 @@ class VpnDnsProxyService : VpnService() {
             api.checkIn()
             api.syncPolicy()
         } catch (error: Exception) { config.lastError = error.message ?: "Policy sync failed." }
+    }
+
+    private fun registerNetworkCallback() {
+        runCatching {
+            val manager = getSystemService(ConnectivityManager::class.java)
+            manager.registerDefaultNetworkCallback(networkCallback)
+            networkCallbackRegistered = true
+        }.onFailure { config.lastError = "Network recovery monitoring is unavailable." }
+    }
+
+    private fun unregisterNetworkCallback() {
+        if (!networkCallbackRegistered) return
+        networkCallbackRegistered = false
+        runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback) }
     }
 
     private fun processPackets(descriptor: ParcelFileDescriptor) {
@@ -94,13 +130,14 @@ class VpnDnsProxyService : VpnService() {
     private fun stopFiltering() {
         running.set(false)
         serviceRunning = false
+        unregisterNetworkCallback()
         runCatching { tunnel?.close() }
         tunnel = null
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
     override fun onRevoke() { stopFiltering(); stopSelf(); super.onRevoke() }
-    override fun onDestroy() { stopFiltering(); executor.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() { stopFiltering(); packetExecutor.shutdownNow(); syncExecutor.shutdownNow(); super.onDestroy() }
     override fun onBind(intent: Intent?) = super.onBind(intent)
 
     private fun createNotificationChannel() {
@@ -113,8 +150,8 @@ class VpnDnsProxyService : VpnService() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stop = PendingIntent.getService(this, 1, Intent(this, VpnDnsProxyService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID) else Notification.Builder(this)
-        return builder.setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("Censor by Mimi is protecting DNS")
-            .setContentText("DNS requests use your selected filtering policy.").setContentIntent(open).setOngoing(true)
+        return builder.setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("Censor by Mimi DNS tunnel is active")
+            .setContentText("DNS requests are routed through your configured resolver and policy.").setContentIntent(open).setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Stop", stop).build()).build()
     }
 

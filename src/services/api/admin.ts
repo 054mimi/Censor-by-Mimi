@@ -1,5 +1,6 @@
 import { isSupabaseConfigured, supabase } from '../supabase/client';
 import type { ActivityEvent, Category, DashboardSummary, Device, DomainOverride, Policy, Website } from '../../types';
+import type { ClassificationFeedRecord } from '../classification/feed';
 
 function client() {
   if (!supabase) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
@@ -8,7 +9,7 @@ function client() {
 function throwIf(error:{message:string}|null) { if(error) throw new Error(error.message); }
 
 export async function fetchDashboardSummary():Promise<DashboardSummary> {
-  if(!isSupabaseConfigured) return {protectionConfigured:false,devicesRegistered:0,devicesOnline:0,blockedDomains24h:0,allowedDomains24h:0,recentActivity:[],backendStatus:'preview'};
+  if(!isSupabaseConfigured) return {protectionEnabled:null,devicesRegistered:0,devicesOnline:0,blockedDomains24h:0,allowedDomains24h:0,recentActivity:[],backendStatus:'preview'};
   const db=client();
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
   const [devices,online,blocked,allowed,events,settings]=await Promise.all([
@@ -20,7 +21,8 @@ export async function fetchDashboardSummary():Promise<DashboardSummary> {
     db.from('system_settings').select('setting_value').eq('setting_name','protection_enabled').maybeSingle(),
   ]);
   [devices,online,blocked,allowed,events,settings].forEach(result=>throwIf(result.error));
-  return {protectionConfigured:settings.data?.setting_value===true,devicesRegistered:devices.count??0,devicesOnline:online.count??0,blockedDomains24h:blocked.count??0,allowedDomains24h:allowed.count??0,recentActivity:(events.data??[]) as ActivityEvent[],backendStatus:'connected'};
+  const protectionValue=settings.data?.setting_value;
+  return {protectionEnabled:typeof protectionValue==='boolean'?protectionValue:null,devicesRegistered:devices.count??0,devicesOnline:online.count??0,blockedDomains24h:blocked.count??0,allowedDomains24h:allowed.count??0,recentActivity:(events.data??[]) as ActivityEvent[],backendStatus:'connected'};
 }
 
 export async function fetchCategories():Promise<Category[]> { const {data,error}=await client().from('categories').select('*').order('name');throwIf(error);return (data??[]) as Category[]; }
@@ -28,6 +30,8 @@ export async function createCategory(name:string,description:string,decision:Cat
 export async function updateCategory(id:string,values:Partial<Pick<Category,'enabled'|'default_decision'>>):Promise<void> { const {error}=await client().from('categories').update(values).eq('id',id);throwIf(error); }
 export async function fetchWebsites(query=''):Promise<Website[]> { let request=client().from('websites').select('*').order('updated_at',{ascending:false}).limit(100);if(query)request=request.ilike('domain',`%${query.replace(/[%_]/g,'\\$&')}%`);const {data,error}=await request;throwIf(error);return (data??[]) as Website[]; }
 export async function reviewClassification(websiteId:string,reviewStatus:'verified'|'rejected'|'pending'):Promise<void> {const {error}=await client().functions.invoke('review-classification',{body:{websiteId,reviewStatus}});throwIf(error);}
+export async function setManualClassification(domain:string,category:string,confidence:number):Promise<void> {const {error}=await client().functions.invoke('set-classification',{body:{domain,category,confidence}});throwIf(error);}
+export async function importClassificationFeed(source:string,trusted:boolean,records:ClassificationFeedRecord[]):Promise<{imported:number;verifiedPreserved:number;trusted:boolean;source:string}> {const {data,error}=await client().functions.invoke('import-classification-feed',{body:{source,trusted,records}});throwIf(error);return data as {imported:number;verifiedPreserved:number;trusted:boolean;source:string};}
 export async function fetchOverrides():Promise<DomainOverride[]> {const {data,error}=await client().from('domain_overrides').select('*').order('created_at',{ascending:false}).limit(100);throwIf(error);return (data??[]) as DomainOverride[];}
 export async function saveOverride(domain:string,decision:'allow'|'block',reason:string):Promise<void> {const {error}=await client().from('domain_overrides').upsert({domain,decision,reason},{onConflict:'domain'});throwIf(error);}
 export async function fetchDevices():Promise<Device[]> {const {data,error}=await client().from('devices').select('*').order('created_at',{ascending:false});throwIf(error);return (data??[]) as Device[];}

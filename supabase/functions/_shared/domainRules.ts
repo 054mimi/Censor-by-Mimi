@@ -28,6 +28,12 @@ export interface EvaluationInput {
 }
 export interface EvaluationResult { domain:string; decision:DomainDecision; reason:string; source:string|null; expiresAt?:string }
 
+/** Explicit pause allows traffic; an unset control fails closed until an administrator enables protection. */
+export function protectionStateDecision(rawDomain:string,enabled:boolean|null):EvaluationResult|null {
+  if(enabled===true)return null;
+  return {domain:normalizeDomain(rawDomain),decision:enabled===false?'allow':'pending',reason:enabled===false?'protection_paused':'protection_not_configured',source:enabled===false?'administrator':null};
+}
+
 export function evaluateDomain(input:EvaluationInput,now=new Date()):EvaluationResult {
   const domain=normalizeDomain(input.domain);
   if(input.override)return {domain,decision:input.override,reason:'administrator_override',source:'administrator'};

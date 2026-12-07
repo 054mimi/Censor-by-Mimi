@@ -7,7 +7,7 @@ as $$
 declare label text;
 begin
   if length(value) < 3 or length(value) > 253 or value <> lower(value) then return false; end if;
-  if value !~ '\\.' or value ~ '[^a-z0-9.-]' then return false; end if;
+  if position('.' in value) = 0 or value ~ '[^a-z0-9.-]' then return false; end if;
   foreach label in array string_to_array(value,'.') loop
     if length(label) < 1 or length(label) > 63 or label !~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$' then return false; end if;
   end loop;
@@ -208,26 +208,67 @@ do $$ declare table_name text; begin
 end $$;
 
 -- Store a small audit event for administrator changes without copying changed values or secrets.
+
 create or replace function public.audit_admin_change()
-returns trigger language plpgsql security definer set search_path = public
+returns trigger
+language plpgsql
+security definer
+set search_path = public
 as $$
-declare entity_id uuid;
+declare
+  entity_id uuid;
+  old_row jsonb;
+  new_row jsonb;
 begin
+  -- Convert records to JSONB so this function can safely
+  -- handle different table structures.
+  old_row := to_jsonb(old);
+  new_row := to_jsonb(new);
+
+  -- Skip device audit events when no relevant device
+  -- configuration changed.
   if tg_table_name = 'devices' and tg_op = 'UPDATE'
-     and old.name is not distinct from new.name
-     and old.device_type is not distinct from new.device_type
-     and old.registration_status is not distinct from new.registration_status
-     and old.deployment_mode is not distinct from new.deployment_mode
-     and old.credential_hash is not distinct from new.credential_hash
-     and old.enrollment_expires_at is not distinct from new.enrollment_expires_at
-     and old.revoked_at is not distinct from new.revoked_at then
+     and old_row -> 'name' is not distinct from new_row -> 'name'
+     and old_row -> 'device_type' is not distinct from new_row -> 'device_type'
+     and old_row -> 'registration_status' is not distinct from new_row -> 'registration_status'
+     and old_row -> 'deployment_mode' is not distinct from new_row -> 'deployment_mode'
+     and old_row -> 'credential_hash' is not distinct from new_row -> 'credential_hash'
+     and old_row -> 'enrollment_expires_at' is not distinct from new_row -> 'enrollment_expires_at'
+     and old_row -> 'revoked_at' is not distinct from new_row -> 'revoked_at' then
     return new;
   end if;
-  if tg_op = 'DELETE' then entity_id := nullif(to_jsonb(old)->>'id','')::uuid; else entity_id := nullif(to_jsonb(new)->>'id','')::uuid; end if;
-  insert into public.activity_logs(event_type,action_taken,classification_result)
-  values('administrator_change',lower(tg_op),tg_table_name || ':' || coalesce(entity_id::text,coalesce(to_jsonb(new)->>'setting_name',to_jsonb(old)->>'setting_name','setting')));
-  if tg_op = 'DELETE' then return old; else return new; end if;
-end $$;
+
+  if tg_op = 'DELETE' then
+    entity_id := nullif(old_row ->> 'id', '')::uuid;
+  else
+    entity_id := nullif(new_row ->> 'id', '')::uuid;
+  end if;
+
+  insert into public.activity_logs(
+    event_type,
+    action_taken,
+    classification_result
+  )
+  values (
+    'administrator_change',
+    lower(tg_op),
+    tg_table_name || ':' ||
+    coalesce(
+      entity_id::text,
+      new_row ->> 'setting_name',
+      old_row ->> 'setting_name',
+      'setting'
+    )
+  );
+
+  if tg_op = 'DELETE' then
+    return old;
+  else
+    return new;
+  end if;
+end;
+$$;
+
 
 do $$ declare table_name text; begin
   foreach table_name in array array['categories','policies','domain_overrides','devices'] loop

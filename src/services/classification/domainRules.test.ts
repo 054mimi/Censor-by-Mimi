@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateDomain, normalizeDomain } from '../../../supabase/functions/_shared/domainRules';
+import { evaluateDomain, normalizeDomain, protectionStateDecision } from '../../../supabase/functions/_shared/domainRules';
 
 describe('normalizeDomain',()=>{
   it('normalizes case, URLs, ports, and trailing dots',()=>{
@@ -15,6 +15,11 @@ describe('evaluateDomain',()=>{
   const base={domain:'example.com',threshold:.8,unknownBehavior:'block' as const,categoryRules:{Adult:'block' as const}};
   it('gives explicit administrator overrides priority',()=>{
     expect(evaluateDomain({...base,override:'allow',classification:{category:'Adult',confidence:.99,source:'db',verified:true}}).decision).toBe('allow');
+  });
+  it('allows traffic only when explicitly paused and fails closed while unconfigured',()=>{
+    expect(protectionStateDecision('example.com',false)).toMatchObject({decision:'allow',reason:'protection_paused',source:'administrator'});
+    expect(protectionStateDecision('example.com',null)).toMatchObject({decision:'pending',reason:'protection_not_configured'});
+    expect(protectionStateDecision('example.com',true)).toBeNull();
   });
   it('uses only verified classifications above the threshold',()=>{
     expect(evaluateDomain({...base,classification:{category:'Adult',confidence:.9,source:'catalog',verified:true}})).toMatchObject({decision:'block',source:'catalog'});

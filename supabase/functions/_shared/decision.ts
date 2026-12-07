@@ -1,9 +1,19 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { evaluateDomain, normalizeDomain, type ClassificationRecord, type DomainDecision } from './domainRules.ts';
+import { evaluateDomain, normalizeDomain, protectionStateDecision, type ClassificationRecord, type DomainDecision } from './domainRules.ts';
 import { configuredProviders, type ProviderResult } from './providers.ts';
 
 export async function decideDomain(db:SupabaseClient,rawDomain:string,deviceId:string|null=null){
   const domain=normalizeDomain(rawDomain);
+  const {data:protectionSetting,error:protectionError}=await db.from('system_settings').select('setting_value').eq('setting_name','protection_enabled').maybeSingle();
+  if(protectionError)throw new Error('Protection state lookup failed.');
+  const settingValue=protectionSetting?.setting_value;
+  const protectionEnabled=typeof settingValue==='boolean'?settingValue:null;
+  const pausedDecision=protectionStateDecision(domain,protectionEnabled);
+  if(pausedDecision){
+    const result=pausedDecision;
+    await recordDecision(db,domain,result.decision,result.reason,null,deviceId);
+    return {...result,category:null,confidence:null,verified:false};
+  }
   const {data:override,error:overrideError}=await db.from('domain_overrides').select('decision').eq('domain',domain).maybeSingle();
   if(overrideError)throw new Error('Domain override lookup failed.');
   if(override){await db.from('temporary_allow_leases').delete().eq('domain',domain);await recordDecision(db,domain,override.decision,'administrator_override',null,deviceId);return {domain,decision:override.decision as DomainDecision,category:null,confidence:null,source:'administrator',verified:true,reason:'administrator_override'};}

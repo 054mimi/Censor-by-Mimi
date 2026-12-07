@@ -5,7 +5,7 @@ interface ThemeContextValue { theme: Theme; toggleTheme: () => void }
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('censor-by-mimi-theme') === 'light' ? 'light' : 'dark');
+  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('censor-by-mimi-theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('censor-by-mimi-theme', theme);

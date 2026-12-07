@@ -14,7 +14,8 @@ export default function DashboardPage() {
   if(loading)return <div className="section-page"><PageHeader title="Welcome back, Mimi" description="Your digital world, thoughtfully protected."/><LoadingState label="Loading protection overview"/></div>;
   if(error)return <div className="section-page"><PageHeader title="Welcome back, Mimi" description="Your digital world, thoughtfully protected."/><ErrorState message={error} onRetry={reload}/></div>;
   const preview=!isSupabaseConfigured;
-  const metrics=[['Protection status',data?.protectionConfigured?'Configured':'Not configured','Policy setting'],['Connected devices',preview?'—':`${data?.devicesOnline??0} online`,`${data?.devicesRegistered??0} registered`],['Blocked domains',preview?'—':String(data?.blockedDomains24h??0),'Last 24 hours'],['Allowed domains',preview?'—':String(data?.allowedDomains24h??0),'Last 24 hours']];
+  const protectionStatus=data?.protectionEnabled===true?'Enabled':data?.protectionEnabled===false?'Paused':'Not configured';
+  const metrics=[['Protection status',protectionStatus,'Global filtering control'],['Connected devices',preview?'—':`${data?.devicesOnline??0} online`,`${data?.devicesRegistered??0} registered`],['Blocked domains',preview?'—':String(data?.blockedDomains24h??0),'Last 24 hours'],['Allowed domains',preview?'—':String(data?.allowedDomains24h??0),'Last 24 hours']];
   return <div className="section-page dashboard-page">
     <PageHeader eyebrow="YOUR CONTROL CENTRE" title={<>Welcome back, <em>Mimi</em></>} description="Your digital world, thoughtfully protected."/>
     <PreviewNotice>Metrics and activity are unavailable until an administrator account and Supabase project are configured. No sample counts are presented as live data.</PreviewNotice>

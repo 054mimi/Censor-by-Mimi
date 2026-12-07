@@ -111,7 +111,12 @@ class MainActivity : Activity() {
             val api = DeviceApi(config, tokens)
             api.checkIn()
             val policy = api.syncPolicy()
-            "Policy synchronized at ${policy.optString("syncedAt")}. ${policy.optJSONArray("categories")?.length() ?: 0} categories, ${policy.optJSONArray("overrides")?.length() ?: 0} domain overrides cached."
+            val protection = when {
+                !policy.has("protectionEnabled") || policy.isNull("protectionEnabled") -> "global protection is not configured; DNS fails closed"
+                policy.optBoolean("protectionEnabled") -> "global protection is enabled"
+                else -> "global protection is paused; DNS is allowed"
+            }
+            "Policy synchronized at ${policy.optString("syncedAt")}. ${policy.optJSONArray("categories")?.length() ?: 0} categories, ${policy.optJSONArray("overrides")?.length() ?: 0} domain overrides cached; $protection."
         }
     }
 
@@ -149,9 +154,8 @@ class MainActivity : Activity() {
 
     private fun openPrivateDnsSettings() {
         val host = config.dnsHostname
-        showStatus(if (host.isBlank()) "Enter the administrator-provided DNS hostname first." else "In Private DNS settings, choose the provider hostname option and enter: $host")
-        if (Build.VERSION.SDK_INT >= 28) startActivity(Intent(Settings.ACTION_PRIVATE_DNS_SETTINGS))
-        else startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+        showStatus(if (host.isBlank()) "Enter the administrator-provided DNS hostname first." else "In Network & internet settings, open Private DNS and enter this provider hostname: $host")
+        startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
     }
 
     private fun refreshStatus() {

@@ -49,6 +49,56 @@ def parse_question(packet: bytes) -> Question:
     return Question(normalize_domain(".".join(labels)), qtype, qclass, offset + 4)
 
 
+def cname_targets(packet: bytes) -> list[str]:
+    """Return validated IN-class CNAME targets in a DNS response's answer section."""
+    if len(packet) < 12:
+        raise ValueError("short DNS response")
+    flags, questions, answers, authorities, additionals = struct.unpack_from("!HHHHH", packet, 2)
+    if not flags & 0x8000:
+        raise ValueError("upstream packet is not a DNS response")
+    offset = 12
+    for _ in range(questions):
+        _, offset = read_name(packet, offset)
+        if offset + 4 > len(packet):
+            raise ValueError("truncated DNS response question")
+        offset += 4
+    targets: list[str] = []
+    for section_index, section_count in enumerate((answers, authorities, additionals)):
+        for _ in range(section_count):
+            _, offset = read_name(packet, offset)
+            if offset + 10 > len(packet):
+                raise ValueError("truncated DNS response record")
+            record_type, record_class = struct.unpack_from("!HH", packet, offset)
+            data_length = struct.unpack_from("!H", packet, offset + 8)[0]
+            data_start = offset + 10
+            data_end = data_start + data_length
+            if data_end > len(packet):
+                raise ValueError("truncated DNS response data")
+            if section_index == 0 and record_type == 5 and record_class == 1:
+                labels, consumed = read_name(packet, data_start)
+                if consumed != data_end:
+                    raise ValueError("invalid CNAME target encoding")
+                targets.append(normalize_domain(".".join(labels)))
+            offset = data_end
+    return targets
+
+
+def validate_response(query: bytes, response: bytes) -> None:
+    """Reject upstream answers that do not correspond to the submitted DNS question."""
+    if len(query) < 12 or len(response) < 12:
+        raise ValueError("short DNS query or response")
+    query_id = struct.unpack_from("!H", query, 0)[0]
+    response_id = struct.unpack_from("!H", response, 0)[0]
+    query_flags = struct.unpack_from("!H", query, 2)[0]
+    response_flags = struct.unpack_from("!H", response, 2)[0]
+    if query_flags & 0x8000 or query_id != response_id or not response_flags & 0x8000:
+        raise ValueError("upstream response ID or response flag is invalid")
+    expected = parse_question(query)
+    received = parse_question(response)
+    if (expected.name, expected.qtype, expected.qclass) != (received.name, received.qtype, received.qclass):
+        raise ValueError("upstream response question does not match the request")
+
+
 def read_name(packet: bytes, start: int) -> tuple[list[str], int]:
     labels: list[str] = []
     offset = start
@@ -278,7 +328,20 @@ class DNSOverTLS:
             if kind == "block":
                 return error_response(upstream_query, 5)  # REFUSED; blocked answer is explicit.
             if kind in ("allow", "temporary_allow"):
-                return await forward_upstream(upstream_query)
+                response = await forward_upstream(upstream_query)
+                try:
+                    validate_response(upstream_query, response)
+                    targets = cname_targets(response)
+                except (ValueError, UnicodeError) as error:
+                    raise RuntimeError("Upstream DNS response is malformed") from error
+                for target in targets:
+                    target_decision = await evaluate(target, device_token)
+                    target_kind = target_decision.get("decision")
+                    if target_kind == "block":
+                        return error_response(upstream_query, 5)
+                    if target_kind not in ("allow", "temporary_allow"):
+                        return error_response(upstream_query, 2)
+                return response
             return error_response(upstream_query, 2)  # fail closed while policy/classification is unavailable.
         except (ValueError, UnicodeError):
             return error_response(query, 1)  # FORMERR
