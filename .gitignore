@@ -14,7 +14,8 @@ android/local.properties
 __pycache__/
 .venv/ 
 README1.md
-README.md
+*.md
 
 *.png
 'dashboard ui.png'
+*README
